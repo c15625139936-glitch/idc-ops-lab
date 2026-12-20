@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# 输出与中间产物
+output/
+*.log
+*.csv
+!docs/**/*.csv
+
+# 编辑器
+.vscode/
+.idea/
+.DS_Store
+
+# 监控栈运行时数据
+prometheus-data/
+grafana-data/
+alertmanager-data/
+
+# 敏感信息（作业票可能含人员电话、门禁密码）
+safety/**/*secret*
+safety/**/*凭证*
+
+# 临时
+tmp/
+scratch/
