@@ -168,7 +168,9 @@ stage1() {
   psum=$(fsum "$pit" "$pcool" "$ppd" "$plight")
   pue_calc=$(fdiv "$psum" "$pit")
   info "IT $pit + 制冷 $pcool + 配电 $ppd + 照明 $plight = $psum kW"
-  info "PUE = $psum ÷ $pit = $pue_calc（目标 $pue_target）"
+  # 注意：变量必须加花括号。macOS 自带 bash 3.2 在「变量名后紧跟全角字符」时
+  # 会把后续字节误并入变量名，报 "unbound variable"。加 {} 是唯一可靠的写法。
+  info "PUE = ${psum} ÷ ${pit} = ${pue_calc}（目标 ${pue_target}）"
   check_near "$(awk -v a="$pue_calc" 'BEGIN{printf "%.2f", a}')" "$pue_target" 0.01 "PUE 分项之和与声明目标一致"
 
   echo ""

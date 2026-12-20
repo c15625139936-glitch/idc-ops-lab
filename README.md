@@ -131,6 +131,8 @@ bash scripts/verify.sh all       # 五个阶段汇总
 
 **脚本依赖**：只用 bash + awk + grep，macOS 自带，**不需要装任何东西**。它读 `datacenter.yaml` 做自洽性交叉验证——比如「CPU 数 × 密度 = 总负载」「UPS 额定 ÷ 柴发容量 ≤ 70%」「PUE 分项之和 ÷ IT = 声明目标」。
 
+> **兼容性**：已在 **macOS 自带 bash 3.2** 和 Linux bash 5 上验证。脚本刻意避开所有 bash 4+ 专属语法（关联数组、`mapfile`、`${var,,}` 等），且所有变量在紧贴中文时都加了 `{}` 花括号——不加会在 bash 3.2 下报 `unbound variable`。
+
 | 验收单 | 对应模块 | 手算题 | 状态 |
 |---|---|---|---|
 | `stage1-验收.md` | 概述 5% + 安全 5% | 8 题（变压器/柴发/热负荷/风量/PUE/电费） | ✅ 可做 |
