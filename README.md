@@ -91,17 +91,55 @@
 git clone https://github.com/c15625139936-glitch/idc-ops-lab.git
 cd idc-ops-lab
 
-# 2. 看参数表（唯一事实来源）
+# 2. 先读术语表（不懂 Mermaid / PUE / kVA / UPS 的从这里开始）
+less docs/glossary.md
+
+# 3. 看参数表（唯一事实来源）
 cat datacenter.yaml
 
-# 3. 读阶段一主手册
+# 4. 读阶段一主手册
 less docs/stage1-facility-safety.md
 
-# 4. 看图（Mermaid，GitHub 网页端直接渲染）
+# 5. 看图（Mermaid，GitHub 网页端直接渲染）
 open topology/dc-topology.md   # macOS
+
+# 6. 跑自动校验
+bash scripts/verify.sh stage1
+
+# 7. 填验收单
+open acceptance/stage1-验收.md
 ```
 
 > 阶段二起需要 Python 3.11+，依赖会在 `requirements.txt` 里给出。当前阶段一**不需要任何依赖、不花钱、不联网**。
+
+---
+
+## 验收体系
+
+每个阶段一份验收单，在 `acceptance/` 下。**三层验收，缺一层都不算完成**：
+
+| 层 | 验什么 | 怎么验 | 谁判 |
+|---|---|---|---|
+| **自动校验** | 交付物齐不齐、参数自不自洽 | `bash scripts/verify.sh stageN` | 机器 |
+| **手算核对** | 会不会算（答案唯一） | 验收单里的手算表格 | 你对答案 |
+| **概念自测** | 懂不懂原理 | 选择题，答案折叠 | 你自己 |
+
+```bash
+bash scripts/verify.sh stage1    # 只测一个阶段
+bash scripts/verify.sh all       # 五个阶段汇总
+```
+
+**脚本依赖**：只用 bash + awk + grep，macOS 自带，**不需要装任何东西**。它读 `datacenter.yaml` 做自洽性交叉验证——比如「CPU 数 × 密度 = 总负载」「UPS 额定 ÷ 柴发容量 ≤ 70%」「PUE 分项之和 ÷ IT = 声明目标」。
+
+| 验收单 | 对应模块 | 手算题 | 状态 |
+|---|---|---|---|
+| `stage1-验收.md` | 概述 5% + 安全 5% | 8 题（变压器/柴发/热负荷/风量/PUE/电费） | ✅ 可做 |
+| `stage2-验收.md` | 供电 15% + UPS 15% | 8 题（电池/Peukert/三相/载流量/N+1） | 🟡 手算可做，代码待交付 |
+| `stage3-验收.md` | 制冷 15% + 精密空调 15% | 8 题（热负荷/单位换算/风量立方定律/SHR） | 🟡 手算可做 |
+| `stage4-验收.md` | 弱电基础 15% | 8 题（链路预算/光纤选型/U位/标签） | 🟡 手算可做 |
+| `stage5-验收.md` | 弱电监控 15% | 8 题（点位/协议/告警分级/**抑制规则**） | 🟡 需实跑 |
+
+评分：每阶段满分 100，60 通过，≥85 优秀。**做错的题抄进 `acceptance/错题本.md`**——那是你考前最后一周唯一需要看的东西。
 
 ---
 
@@ -113,14 +151,21 @@ idc-ops-lab/
 ├── datacenter.yaml                    # 虚拟机房参数表（唯一事实来源）
 ├── requirements.txt                   # 阶段二起引入
 ├── .gitignore
+├── docs/
+│   ├── glossary.md                    # 术语表：Mermaid / PUE / kVA / UPS 及 40+ 名词
+│   └── stage1-facility-safety.md      # 阶段一主手册（含全链参数推导）
 ├── topology/
 │   └── dc-topology.md                 # 4 张 Mermaid 图：电气/冷冻水/动环/分区
 ├── safety/
 │   ├── LOTO-挂牌上锁.md               # 六类能量源 + 九步流程 + 三个高危场景
 │   ├── 风险矩阵与JSA.md               # 5×5 矩阵 + 13 项典型作业评级 + 持证清单
 │   └── MOP-SOP-EOP三件套.md           # 三者区别 + 三份填好的实例
-├── docs/
-│   └── stage1-facility-safety.md      # 阶段一主手册（含全链参数推导）
+├── acceptance/
+│   ├── README.md                      # 验收规则、评分标准、错题本格式
+│   ├── stage1-验收.md ... stage5-验收.md
+│   └── 错题本.md                      # 自己做错时新建
+└── scripts/
+    └── verify.sh                      # 自动校验（bash + awk，零依赖）
 └── (阶段二起) idc/ power.py thermal.py cabling.py simulator/
 ```
 
